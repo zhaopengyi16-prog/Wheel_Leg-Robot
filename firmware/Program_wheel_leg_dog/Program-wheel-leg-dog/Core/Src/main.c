@@ -151,64 +151,10 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-uint8_t step = 0;
-  // 设定推力：4249 是你的 ARR 值，0.15f 是 15% 的占空比（如果没力气就改成 0.2f）
-  uint16_t pwm_high = (uint16_t)(4249.0f * 0.65f);
+
   while (1)
   {
-  // 纯底层寄存器操作：先关悬空相 -> 赋占空比 -> 开启通电相
-      switch(step) {
-          case 0: // A通PWM, B通GND, C悬空
-              TIM1->CCER &= ~(TIM_CCER_CC3E | TIM_CCER_CC3NE); // 彻底关C相
-              TIM1->CCR1 = pwm_high; TIM1->CCR2 = 0;           // A给动力, B接地
-              TIM1->CCER |= (TIM_CCER_CC1E | TIM_CCER_CC1NE);  // 强开A相
-              TIM1->CCER |= (TIM_CCER_CC2E | TIM_CCER_CC2NE);  // 强开B相
-              break;
-              
-          case 1: // A通PWM, C通GND, B悬空
-              TIM1->CCER &= ~(TIM_CCER_CC2E | TIM_CCER_CC2NE); // 彻底关B相
-              TIM1->CCR1 = pwm_high; TIM1->CCR3 = 0;           // A给动力, C接地
-              TIM1->CCER |= (TIM_CCER_CC1E | TIM_CCER_CC1NE);  // 强开A相
-              TIM1->CCER |= (TIM_CCER_CC3E | TIM_CCER_CC3NE);  // 强开C相
-              break;
-              
-          case 2: // B通PWM, C通GND, A悬空
-              TIM1->CCER &= ~(TIM_CCER_CC1E | TIM_CCER_CC1NE); // 彻底关A相
-              TIM1->CCR2 = pwm_high; TIM1->CCR3 = 0;           // B给动力, C接地
-              TIM1->CCER |= (TIM_CCER_CC2E | TIM_CCER_CC2NE);  // 强开B相
-              TIM1->CCER |= (TIM_CCER_CC3E | TIM_CCER_CC3NE);  // 强开C相
-              break;
-              
-          case 3: // B通PWM, A通GND, C悬空
-              TIM1->CCER &= ~(TIM_CCER_CC3E | TIM_CCER_CC3NE); // 彻底关C相
-              TIM1->CCR2 = pwm_high; TIM1->CCR1 = 0;           // B给动力, A接地
-              TIM1->CCER |= (TIM_CCER_CC2E | TIM_CCER_CC2NE);  // 强开B相
-              TIM1->CCER |= (TIM_CCER_CC1E | TIM_CCER_CC1NE);  // 强开A相
-              break;
-              
-          case 4: // C通PWM, A通GND, B悬空
-              TIM1->CCER &= ~(TIM_CCER_CC2E | TIM_CCER_CC2NE); // 彻底关B相
-              TIM1->CCR3 = pwm_high; TIM1->CCR1 = 0;           // C给动力, A接地
-              TIM1->CCER |= (TIM_CCER_CC3E | TIM_CCER_CC3NE);  // 强开C相
-              TIM1->CCER |= (TIM_CCER_CC1E | TIM_CCER_CC1NE);  // 强开A相
-              break;
-              
-          case 5: // C通PWM, B通GND, A悬空
-              TIM1->CCER &= ~(TIM_CCER_CC1E | TIM_CCER_CC1NE); // 彻底关A相
-              TIM1->CCR3 = pwm_high; TIM1->CCR2 = 0;           // C给动力, B接地
-              TIM1->CCER |= (TIM_CCER_CC3E | TIM_CCER_CC3NE);  // 强开C相
-              TIM1->CCER |= (TIM_CCER_CC2E | TIM_CCER_CC2NE);  // 强开B相
-              break;
-      }
 
-      // 切换到下一个状态
-      step++;
-      if (step > 5) {
-          step = 0;
-      }
-
-      // 控制转速：30ms 延时比较稳。数字越小转得越快！
-      HAL_Delay(30);
   }
   /* USER CODE END 3 */
 }

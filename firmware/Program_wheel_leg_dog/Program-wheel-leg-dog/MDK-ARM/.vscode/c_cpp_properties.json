@@ -3,18 +3,18 @@
         {
             "name": "Program-wheel-leg-dog",
             "includePath": [
-                "d:\\App\\Personal_File\\Program-wheel-leg\\Program-wheel-leg-dog\\Program-wheel-leg-dog\\Core\\Inc",
-                "d:\\App\\Personal_File\\Program-wheel-leg\\Program-wheel-leg-dog\\Program-wheel-leg-dog\\Drivers\\STM32G4xx_HAL_Driver\\Inc",
-                "d:\\App\\Personal_File\\Program-wheel-leg\\Program-wheel-leg-dog\\Program-wheel-leg-dog\\Drivers\\STM32G4xx_HAL_Driver\\Inc\\Legacy",
-                "d:\\App\\Personal_File\\Program-wheel-leg\\Program-wheel-leg-dog\\Program-wheel-leg-dog\\Drivers\\CMSIS\\Device\\ST\\STM32G4xx\\Include",
-                "d:\\App\\Personal_File\\Program-wheel-leg\\Program-wheel-leg-dog\\Program-wheel-leg-dog\\Drivers\\CMSIS\\Include",
-                "D:\\App\\Keil\\ARM\\ARMCLANG\\include",
-                "D:\\App\\Keil\\ARM\\ARMCLANG\\include\\arm_linux",
-                "D:\\App\\Keil\\ARM\\ARMCLANG\\include\\arm_linux_compat",
-                "D:\\App\\Keil\\ARM\\ARMCLANG\\include\\libcxx",
-                "d:\\App\\Personal_File\\Program-wheel-leg\\Program-wheel-leg-dog\\Program-wheel-leg-dog\\MDK-ARM",
-                "d:\\App\\Personal_File\\Program-wheel-leg\\Program-wheel-leg-dog\\Program-wheel-leg-dog\\Core\\Src",
-                "d:\\App\\Personal_File\\Program-wheel-leg\\Program-wheel-leg-dog\\Program-wheel-leg-dog\\Drivers\\STM32G4xx_HAL_Driver\\Src"
+                "b:\\Wheel_Leg_Robot\\firmware\\Program_wheel_leg_dog\\Program-wheel-leg-dog\\Core\\Inc",
+                "b:\\Wheel_Leg_Robot\\firmware\\Program_wheel_leg_dog\\Program-wheel-leg-dog\\Drivers\\STM32G4xx_HAL_Driver\\Inc",
+                "b:\\Wheel_Leg_Robot\\firmware\\Program_wheel_leg_dog\\Program-wheel-leg-dog\\Drivers\\STM32G4xx_HAL_Driver\\Inc\\Legacy",
+                "b:\\Wheel_Leg_Robot\\firmware\\Program_wheel_leg_dog\\Program-wheel-leg-dog\\Drivers\\CMSIS\\Device\\ST\\STM32G4xx\\Include",
+                "b:\\Wheel_Leg_Robot\\firmware\\Program_wheel_leg_dog\\Program-wheel-leg-dog\\Drivers\\CMSIS\\Include",
+                "D:\\Keil_v5\\ARM\\ARMCLANG\\include",
+                "D:\\Keil_v5\\ARM\\ARMCLANG\\include\\arm_linux",
+                "D:\\Keil_v5\\ARM\\ARMCLANG\\include\\arm_linux_compat",
+                "D:\\Keil_v5\\ARM\\ARMCLANG\\include\\libcxx",
+                "b:\\Wheel_Leg_Robot\\firmware\\Program_wheel_leg_dog\\Program-wheel-leg-dog\\MDK-ARM",
+                "b:\\Wheel_Leg_Robot\\firmware\\Program_wheel_leg_dog\\Program-wheel-leg-dog\\Core\\Src",
+                "b:\\Wheel_Leg_Robot\\firmware\\Program_wheel_leg_dog\\Program-wheel-leg-dog\\Drivers\\STM32G4xx_HAL_Driver\\Src"
             ],
             "defines": [
                 "USE_HAL_DRIVER",
