@@ -61,6 +61,24 @@ void Error_Handler(void);
 #define A_SLEEP_GPIO_Port GPIOA
 #define B_SLEEP_Pin GPIO_PIN_4
 #define B_SLEEP_GPIO_Port GPIOA
+#define B_motor_U_Pin GPIO_PIN_7
+#define B_motor_U_GPIO_Port GPIOA
+#define Encoder_IIC_B_SCL_Pin GPIO_PIN_4
+#define Encoder_IIC_B_SCL_GPIO_Port GPIOC
+#define Encoder_IIC_B_SDA_Pin GPIO_PIN_5
+#define Encoder_IIC_B_SDA_GPIO_Port GPIOC
+#define B_motor_V_Pin GPIO_PIN_0
+#define B_motor_V_GPIO_Port GPIOB
+#define B_motor_W_Pin GPIO_PIN_1
+#define B_motor_W_GPIO_Port GPIOB
+#define MCU_TIM1_BKIN_IN_Pin GPIO_PIN_12
+#define MCU_TIM1_BKIN_IN_GPIO_Port GPIOB
+#define A_motor_U_Pin GPIO_PIN_13
+#define A_motor_U_GPIO_Port GPIOB
+#define A_motor_V_Pin GPIO_PIN_14
+#define A_motor_V_GPIO_Port GPIOB
+#define A_motor_W_Pin GPIO_PIN_15
+#define A_motor_W_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 

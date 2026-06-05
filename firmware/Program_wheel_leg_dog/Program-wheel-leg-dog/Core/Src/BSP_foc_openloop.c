@@ -168,39 +168,32 @@ void BSP_FOC_TIM1_Init()
     HAL_GPIO_WritePin(B_SLEEP_GPIO_Port, B_SLEEP_Pin, GPIO_PIN_SET);
 
     HAL_Delay(1);
-
-    // ==========================================
-    // [绝对关键新增]：启动 ADC 硬件自校准并开启注入模式
-    // 必须在 TIM1 启动之前调用！
-    // ==========================================
-    HAL_ADCEx_Calibration_Start(&hadc1, ADC_SINGLE_ENDED);
-	HAL_ADCEx_InjectedStart(&hadc1);
-
     // 2. 只启动三个主通道
     HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
     HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_2);
     HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_3);
 
-    HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_1); 
-    HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_2); 
-    HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_3);
+    HAL_TIM_PWM_Start(&htim8, TIM_CHANNEL_1);
+    HAL_TIM_PWM_Start(&htim8, TIM_CHANNEL_2);
+    HAL_TIM_PWM_Start(&htim8, TIM_CHANNEL_3);
 
     // 3. 互补通道全部删除，不调用HAL_TIMEx_PWMN_Start
     
     // 4. 手动置位MOE（主输出使能）
     __HAL_TIM_MOE_ENABLE(&htim1);
+     __HAL_TIM_MOE_ENABLE(&htim8);
 
     // 5. CCR预装载
     TIM1->CCMR1 |= (TIM_CCMR1_OC1PE | TIM_CCMR1_OC2PE);
     TIM1->CCMR2 |=  TIM_CCMR2_OC3PE;
 
-    // 调用新的六步换相零点校准！
-   // SixStep_Align_Zero();
+
     // 6.零点校准
    // FOC_Align_Zero_Init();
 
     // 7. 启动中断
-   // HAL_TIM_Base_Start_IT(&htim1);
+    HAL_TIM_Base_Start_IT(&htim1);
+    HAL_TIM_Base_Start_IT(&htim8);
    
 
 }
@@ -353,27 +346,6 @@ float FOC_Get_Electrical_Angle(void)
     // 7. 更新全局变量并返回
     current_elec_angle = elec_rad;
     return elec_rad;
-}
-/**
- * @brief Text函数 6步换相测试区
- */
-void SixStep_Closed_Loop(float target_duty,float angle)
-{
-    // 1. 获取当前精确电角度
-    float elec_angle = angle;
-
-    // 2. 将电磁场强行推到转子的正前方 90 度位置 (PI / 2)
-    // 这就是产生最大扭矩的“挂胡萝卜”大法！
-    float target_angle = elec_angle + (PI / 2.0f);
-    if(target_angle >= TWO_PI) target_angle -= TWO_PI;
-
-    // 3. 计算目标角度属于 6 个扇区中的哪一个
-    // 360度 / 6 = 60度 (PI / 3)
-    uint8_t sector = (uint8_t)(target_angle / (PI / 3.0f));
-    if(sector > 5) sector = 5; // 安全防溢出
-
-    // 4. 根据扇区输出开关信号
-    SixStep_Output(sector, target_duty);
 }
 
 /**

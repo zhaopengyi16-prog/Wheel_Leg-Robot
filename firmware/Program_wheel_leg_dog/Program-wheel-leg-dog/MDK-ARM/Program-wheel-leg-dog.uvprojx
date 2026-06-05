@@ -567,6 +567,11 @@
               <FilePath>..\Core\Src\BSP_foc_openloop.c</FilePath>
             </File>
             <File>
+              <FileName>BSP_bldc_6step.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Core\Src\BSP_bldc_6step.c</FilePath>
+            </File>
+            <File>
               <FileName>BSP_5600iic.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\Core\Src\BSP_5600iic.c</FilePath>

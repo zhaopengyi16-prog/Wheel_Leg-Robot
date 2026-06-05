@@ -4,7 +4,12 @@
 
 ## 用户已确认
 
-- 当前目标是编码器有感电压模式 FOC。
+- 当前新方向：用户已更新 `.ioc`，计划采用六步换相方式进行全局驱动。
+- 当前 CubeMX 意图：TIM1/TIM8 均采用 `3PWM + 3GPIO` 方式服务六步换相。
+- 用户确认：DRV8316 当前硬件模式为 `6PWM`，且硬件层面已验证可行。
+- 用户反馈：当前六步换相测试中电机可正常运转；受测试条件限制，目前仅前部两个电机具备驱动测试条件。
+- 用户当前前驱测试值：`duty=2500U`，`step_period_ms=5U`。
+- 历史目标曾记录为编码器有感电压模式 FOC；当前输出审查以六步换相为新基线。
 - 当前阶段不包含电流环、速度环、位置环、力矩环。
 - 当前不允许猜测硬件参数。
 
@@ -14,6 +19,9 @@
 - `Core/Inc/BSP_foc_openloop.h` 中存在 `VBUS_VOLTAGE 12.0f`。
 - `Core/Inc/BSP_foc_openloop.h` 中存在 `TIM1_ARR_VALUE 4249.0f`，该值与 TIM1 Period `4249` 一致。
 - `POLE_PAIRS` 和 `VBUS_VOLTAGE` 没有在本轮由用户确认，不能作为硬件事实。
+- 当前主流程使用 `BSP_bldc_6step.*` 执行 A/B 双电机开环六步换相；旧 `BSP_foc_openloop.*` 中围绕 TIM1 `CCxNE` 的六步函数仅作为历史代码保留，当前主流程不使用。
+- 当前六步模块不再把 duty 上限长期硬编码为 `4249`，而是分别读取 TIM1/TIM8 ARR，并结合 `BLDC_6STEP_SAFE_DUTY_MAX` 做限幅。
+- `BLDC_6STEP_DUTY_RAMP_STEP`、`BLDC_6STEP_SAFE_DUTY_MAX`、A/B duty 和 A/B `step_period_ms` 均属于后续可调参数。
 
 ## 从硬件原理图确认
 
@@ -23,7 +31,7 @@
 - `motorA` 接口连接 `A_OUT_U`、`A_OUT_V`、`A_OUT_W`。
 - `motorB` 接口连接 `B_OUT_U`、`B_OUT_V`、`B_OUT_W`。
 - A 路驱动链路使用 `MCU_TIM1_*` 网名，更接近当前 TIM1 firmware 配置。
-- B 路驱动链路使用 `MCU_TIM8_*` 网名，当前 firmware 未启用 TIM8，标为后续阶段/待确认。
+- B 路驱动链路使用 `MCU_TIM8_*` 网名，当前 `.ioc` 已启用 TIM8 CH1/CH2/CH3，当前 BLDC 六步模块会启动 TIM8 CH1/CH2/CH3 主 PWM。
 - 原理图存在 `XT60/12V_IN` 电源输入相关连接；实际母线电压和安全测试电压仍待确认。
 
 ## 参数记录表
@@ -36,13 +44,19 @@
 | 母线电压 | 待确认 | 待确认 | 不使用源码写死值作为事实 |
 | 空载安全测试电压 | 待确认 | 待确认 | 进入 FOC 输出前必须确认 |
 | 最大测试占空比 | 待确认 | 待确认 | 进入 FOC 输出前必须确认 |
+| 当前前驱测试 duty | `2500U` | 用户当前测试值 | 仅记录当前测试代码参数，不代表最大安全 duty |
+| 当前前驱测试换相周期 | `5U` ms/step | 用户当前测试值 | 仅记录当前测试代码参数，不代表最终速度参数 |
+| 六步模块 duty 软件上限 | `BLDC_6STEP_SAFE_DUTY_MAX` 与 TIM1/TIM8 ARR 共同限幅 | 从当前源码确认 | 宏值可后续由用户按安全边界调整 |
+| 六步模块 duty 斜坡步长 | `BLDC_6STEP_DUTY_RAMP_STEP` | 从当前源码确认 | 软启动/软停止每个 TIM6 Tick 的 duty 变化步长 |
 | 驱动芯片型号 | `DRV8316CTQRGFRQ1`，数量 2 | 从硬件原理图确认 | 影响使能、保护和 PWM 逻辑 |
+| DRV8316 PWM 硬件模式 | `6PWM` | 用户确认 | 软件应按 DRV8316 `6x PWM` 真值表驱动，除非后续确认切换为 `3x PWM` |
 | 驱动使能有效电平 | 待确认 | 待确认 | 当前只确认有 `A_SLEEP`、`B_SLEEP` GPIO |
 | 电流采样比例 | 待确认 | 待确认 | 当前阶段不做电流环 |
 | 电角度零偏 | 待确认 | 待确认 | 需标定 |
 | 编码器方向 | 待确认 | 待确认 | 需实验确认 |
-| A 路电机接口 | `motorA`，`A_OUT_U/V/W` | 从硬件原理图确认 | 当前 TIM1 firmware 更接近此链路 |
-| B 路电机接口 | `motorB`，`B_OUT_U/V/W` | 从硬件原理图确认 | 原理图使用 `MCU_TIM8_*`，当前 firmware 未启用 TIM8 |
+| A 路电机接口 | `motorA`，`A_OUT_U/V/W` | 从硬件原理图确认 | 当前 TIM1 PWM + PB13/PB14/PB15 GPIO 更接近此链路 |
+| B 路电机接口 | `motorB`，`B_OUT_U/V/W` | 从硬件原理图确认 | 当前 TIM8 PWM + PA7/PB0/PB1 GPIO 已由 BLDC 六步模块使用 |
+| A/B 与整车前驱左右关系 | 待确认 | 待确认 | 当前前驱测试使用 A/B 两路，实际左右或前轮位置需按接线确认 |
 
 ## 进入 FOC 输出前必须补充
 
@@ -53,3 +67,11 @@
 - 母线电压和安全电压。
 - 驱动板使能、失能和急停方式。
 - 当前 FOC 阶段使用 A 路还是 B 路电机接口。
+
+## 进入六步换相输出前必须补充
+
+- A/B 两路 DRV8316 的 MODE/RMODE 或 SPI 配置状态。
+- A/B 两路 `INHA/INHB/INHC` 与 TIM1/TIM8 PWM 引脚的对应关系。
+- A/B 两路 `INLA/INLB/INLC` 与 GPIO 引脚的对应关系。
+- 六步换相表、悬空态、刹车态和急停态。
+- 当前使用单路电机验证还是 A/B 双路全局驱动。

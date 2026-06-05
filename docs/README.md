@@ -11,10 +11,12 @@
 - [版本兼容矩阵](VERSION_COMPATIBILITY.md)
 - [系统基线](SYSTEM_BASELINE.md)
 - [云端同步记录](CLOUD_SYNC_LOG.md)
+- [固件 TIM1/TIM8 六步换相定时器审查](../firmware/Program_wheel_leg_dog/Program-wheel-leg-dog/docs/TIMER_6STEP_REVIEW.md)
 
 ## 已有资料
 
 - `FDCAN-communicate text/`：已有通信协议相关文档和 STM32G431 数据手册。
+- `firmware/Program_wheel_leg_dog/Program-wheel-leg-dog/docs/TIMER_6STEP_REVIEW.md`：记录当前 TIM1/TIM8 `3PWM + 3GPIO` 六步换相配置审查、DRV8316 `6PWM` 硬件模式注意事项和待修正项。
 
 ## 维护规则
 
