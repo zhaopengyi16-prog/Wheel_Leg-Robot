@@ -14,13 +14,16 @@
  #include "BSP_servo.h"
  #include "usart.h"
  #include "string.h"
- #include "BSP_fdcan.h"
 /*********************************************************************** */
 
 
 
 /* DMA 接收大缓存 (足够装下舵机回传的一帧，比如 16 字节) */
 uint8_t servo_dma_rx_buf[32]; 
+static FD_CAN_SERVO_Status_t g_servo_status_1;
+static FD_CAN_SERVO_Status_t g_servo_status_2;
+static uint8_t g_servo_status_id_1;
+static uint8_t g_servo_status_id_2;
 
 /*********************************************************************** */
 
@@ -54,6 +57,18 @@ void BSP_Servo_Start_DMA_Rx_Init(void)
 }
 
 /**
+ * @brief  配置当前板需要接收反馈的两个舵机 ID
+ * @param  id1 舵机反馈缓存 1 对应的实物 ID
+ * @param  id2 舵机反馈缓存 2 对应的实物 ID
+ * @note   该函数只配置 BSP 内部回包映射，不影响已验证的同步写发送链路。
+ */
+void BSP_Servo_Set_Status_Targets(uint8_t id1, uint8_t id2)
+{
+    g_servo_status_id_1 = id1;
+    g_servo_status_id_2 = id2;
+}
+
+/**
  * @brief  空闲中断回调函数 (当一帧数据接收完毕，串口线上无数据流动时，硬件自动触发)
  * @param  Size: 硬件自动计算出的这帧数据一共多少个字节
  */
@@ -76,8 +91,8 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
             {
                 /* 3. 执行【纯内存拓印】 */
                 FD_CAN_SERVO_Status_t *pStatus = NULL;
-                if (id == 1) pStatus = &g_Latest_TX_Data.Servo1;
-                else if (id == 2) pStatus = &g_Latest_TX_Data.Servo2;
+                if (id == g_servo_status_id_1) pStatus = &g_servo_status_1;
+                else if (id == g_servo_status_id_2) pStatus = &g_servo_status_2;
                 
                 if (pStatus != NULL && len == 0x08) // 确保是我们请求的那个长度
                 {

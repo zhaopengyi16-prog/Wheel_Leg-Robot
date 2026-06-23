@@ -20,7 +20,7 @@
 - `Core/Inc/BSP_5600iic.h` 中定义 `AS5600_RESOLUTION 4096.0f`。
 - 读取失败时当前实现返回 `0xFFFF`。
 - 当前 `BSP_bldc_6step.*` 不读取 AS5600；TIM6 换相 Tick 路径不执行软件 I2C。
-- 当前 `main.c` 临时前驱测试通过开环 duty、方向和 `step_period_ms` 控制，不使用 AS5600 实际速度或角度反馈。
+- 当前 APP 通过 CAN 下行结构中的开环 duty、方向和 `step_period_ms` 控制 BLDC，不使用 AS5600 实际速度或角度反馈。
 
 ## 从硬件原理图确认
 

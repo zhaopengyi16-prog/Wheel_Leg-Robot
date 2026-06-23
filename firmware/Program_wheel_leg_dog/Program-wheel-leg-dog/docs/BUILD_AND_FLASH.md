@@ -1,76 +1,51 @@
 # 构建与烧录
 
-本文记录构建和烧录上下文。当前只写已确认事实和预留项，不生成或修改编译产物。
+本文只保留当前维护需要的 Keil Target、编译和烧录要点。
 
-## 用户已确认
+## 工程入口
 
-- STM32CubeMX 版本为 6.17。
-- Keil / MDK 版本为 Keil v5。
-- 当前 Keil 工程已经可以正常编译。
+| 项目 | 路径/值 |
+| --- | --- |
+| Keil 工程 | `MDK-ARM/Program-wheel-leg-dog.uvprojx` |
+| CubeMX 配置 | `Program-wheel-leg-dog.ioc` |
+| MCU | `STM32G431RBTx` |
+| Keil / MDK | Keil v5 |
+| ARMCLANG | V6.16 |
+| HEX 输出 | `.uvprojx` 中已启用 `CreateHexFile=1` |
 
-## 从工程文件确认
+## Target 选择
 
-- CubeMX 配置文件：`Program-wheel-leg-dog.ioc`。
-- `.ioc` 中 `MxCube.Version=6.17.0`。
-- `.ioc` 中 `ProjectManager.TargetToolchain=MDK-ARM V5.32`。
-- `.ioc` 中 `ProjectManager.FirmwarePackage=STM32Cube FW_G4 V1.6.2`。
-- Keil 工程文件：`MDK-ARM/Program-wheel-leg-dog.uvprojx`。
-- Keil Pack：`Keil.STM32G4xx_DFP.2.2.0`。
-- ARMCLANG：`V6.16`。
-- 输出目录：`MDK-ARM/Program-wheel-leg-dog/`。
-- 工程配置会生成 HEX 文件：`.uvprojx` 中 `CreateHexFile=1`。
+| 目标板 | Keil Target | 编译宏 | CAN 节点 |
+| --- | --- | --- | --- |
+| 前板 | `Program-wheel-leg-dog-front` | `APP_BOARD_ROLE=1` | `0x01` |
+| 后板 | `Program-wheel-leg-dog-rear` | `APP_BOARD_ROLE=2` | `0x02` |
 
-## 版本记录
-
-| 项目 | 当前记录 | 来源 |
-| --- | --- | --- |
-| STM32CubeMX | 6.17 / 6.17.0 | 用户确认 / `.ioc` |
-| STM32Cube FW_G4 | V1.6.2 | `.ioc` |
-| HAL Driver | V1.2.6 | `stm32g4xx_hal.c` |
-| Keil / MDK | Keil v5 | 用户确认 |
-| MDK TargetToolchain | MDK-ARM V5.32 | `.ioc` |
-| Keil DFP Pack | Keil.STM32G4xx_DFP.2.2.0 | `.uvprojx` |
-| ARMCLANG | V6.16 | `.uvprojx` |
+前/后板不要通过手改源码切换。Keil Target 里的 `APP_BOARD_ROLE` 优先于 `APP_BoardConfig.h` 的默认值。
 
 ## 编译步骤
 
-当前用户反馈 Keil 工程已可正常编译；具体本机 GUI 或命令行步骤仍待补充。
-
-建议当前阶段使用 Keil GUI 执行：
-
 1. 打开 `MDK-ARM/Program-wheel-leg-dog.uvprojx`。
-2. 选择 target `Program-wheel-leg-dog`。
+2. 选择目标板对应 Target。
 3. 执行 Rebuild。
-4. 确认无 error；重点关注 `BSP_bldc_6step.*`、`htim6`、`MX_TIM8_Init()`、`MX_TIM6_Init()`、`HAL_TIM_PeriodElapsedCallback()` 和 `BSP_BLDC_6Step_Task_1ms()` 的符号解析。
+4. 确认无 error。
+5. 下载前再次确认当前 Target 是否对应实际板子。
 
-建议后续由用户确认以下内容后再补充：
+切换前/后板 Target 后应重新编译，避免沿用上一次目标的宏定义产物。
 
-- 使用 Keil GUI 还是命令行构建。
-- 本机 Keil 安装路径。
-- 是否需要重新由 CubeMX 生成代码。
-- 是否允许生成或清理 `MDK-ARM/Program-wheel-leg-dog/` 下的编译产物。
+## 烧录要点
 
-## 烧录步骤
-
-待确认。
-
-建议后续由用户确认以下内容后再补充：
-
-- 调试器型号，例如 ST-LINK：待确认。
-- 连接方式、供电方式和目标板上电顺序：待确认。
-- Keil Flash Download 配置：待确认。
-- 是否使用 STM32CubeProgrammer：待确认。
-
-## 常见错误记录
-
-| 现象 | 原因 | 处理 |
-| --- | --- | --- |
-| 待确认 | 待确认 | 待确认 |
-
-## 注意事项
-
+- 前板烧录 `Program-wheel-leg-dog-front`。
+- 后板烧录 `Program-wheel-leg-dog-rear`。
+- 下载接口、供电顺序、调试器型号和 Flash Download 详细配置：待确认。
 - 不提交 Keil/MDK 编译产物。
-- 不在未确认时修改 `.ioc`、`.uvprojx`、`.uvoptx` 或启动文件。
-- 构建和烧录前先确认当前工作区是否存在未完成源码改动。
-- 当前临时前驱测试代码位于 `main.c` 主循环中，只用于前进、后退和差速转向验证；烧录前需确认本次是否确实要保留该测试行为。
-- 当前六步换相由 TIM6 中断调度；调试时可在 `HAL_TIM_PeriodElapsedCallback()` 或 `BSP_BLDC_6Step_Task_1ms()` 设置断点确认 Tick 运行。
+
+## 当前已验证
+
+- 前板单板 CAN 控制符合预期。
+- 后板单板 CAN 控制符合预期。
+- 广播帧同步控制符合当前最低预期。
+
+## 当前注意项
+
+- 当前 `.ioc` 中 `FDCAN1.ExtFiltersNbr=1`，源码 `fdcan.c` 已使用 `2`，后续如用 CubeMX 重新生成代码，需要先同步该配置。
+- 当前六步换相由 TIM6 中断调度；调试时可在 `BSP_BLDC_6Step_Task_1ms()` 观察 Tick 是否运行。

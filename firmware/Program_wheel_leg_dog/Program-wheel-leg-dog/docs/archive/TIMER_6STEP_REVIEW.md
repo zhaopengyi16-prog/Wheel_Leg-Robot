@@ -66,7 +66,7 @@
 - `main.c` 在 BLDC 初始化后调用 `HAL_TIM_Base_Start_IT(&htim6)` 启动 TIM6 1ms 中断。
 - 工程中当前唯一的 `HAL_TIM_PeriodElapsedCallback()` 位于 `stm32g4xx_it.c`，当 `htim->Instance == TIM6` 时调用 `BSP_BLDC_6Step_Task_1ms()`。
 - TIM6 Tick 内只执行轻量状态机、软启停 duty 斜坡、A/B 独立换相周期计数和 CCR/GPIO 输出；不执行 CAN、舵机、AS5600、日志、`HAL_Delay()` 或复杂计算。
-- 当前 `main.c` 主循环包含临时前驱测试代码，使用 `duty=2500U`、`step_period_ms=5U` 进行前进、后退和差速转向验证；该测试不是正式运动控制入口。
+- 当前 `main.c` 已删除临时前驱测试，主循环只调用板级 APP 命令任务；TIM6 六步换相中断边界保持不变。
 
 ## 建议修正方向
 

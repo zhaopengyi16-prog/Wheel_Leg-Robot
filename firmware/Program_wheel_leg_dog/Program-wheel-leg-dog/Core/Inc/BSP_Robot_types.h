@@ -22,6 +22,16 @@ extern "C" {
 
 #include "main.h" 
 
+/* 下行 BLDC Mode 定义 */
+#define FD_CAN_BLDC_MODE_STOP      0U  /*!< 停止/空闲 */
+#define FD_CAN_BLDC_MODE_OPEN_LOOP 1U  /*!< 开环六步换相 */
+#define FD_CAN_BLDC_MODE_ESTOP     3U  /*!< 急停锁存 */
+
+/* 下行 BLDC Flags 定义 */
+#define FD_CAN_BLDC_FLAG_ENABLE      0x01U /*!< bit0: 使能运行 */
+#define FD_CAN_BLDC_FLAG_REVERSE     0x02U /*!< bit1: 反向 */
+#define FD_CAN_BLDC_FLAG_CLEAR_ESTOP 0x04U /*!< bit2: 清除急停锁存 */
+
 
 /*****************上行数据块区域*************************/
 
@@ -88,6 +98,22 @@ typedef struct  /*!<上行数据包，64字节>*/
   */
 /*****************下行数据块区域*************************/
 
+/** @defgroup 无刷电机指令块
+  * @{
+  */
+
+typedef struct  /*!<电机指令数据块，供占用16字节>*/
+{
+  uint8_t Mode;               /*!<电机指令模式：0停止，1开环六步，3急停 1*/
+  uint8_t Flags;              /*!<bit0使能，bit1反向，bit2清急停，其余待确认 1*/
+  uint16_t Duty;              /*!<PWM duty计数值 2*/
+  uint16_t Step_Period_ms;    /*!<每推进一个六步换相步的间隔，单位ms 2*/
+  uint16_t Limit;             /*!<预留限幅参数，当前应用层不使用 2*/
+  float Target;               /*!<后续速度/位置/力矩目标预留，当前不作为闭环事实 4*/
+  float Param;                /*!<后续调参或前馈参数预留，当前不作为闭环事实 4*/
+
+}FD_CAN_BLDC_cmd_t;
+
   /** @defgroup 舵机指令数据块 
   * @{
   */
@@ -111,8 +137,8 @@ typedef struct  /*!<下行数据包，64字节>*/
 {
   uint8_t Mode;                 /*!<整板指令1*/
   uint8_t Occupy_byte[1];       /*!<占位字节 1-3*/
-  FD_CAN_BLDC_Status_t Motor1;  /*!<第一个电机数据块16*/
-  FD_CAN_BLDC_Status_t Motor2;  /*!<第二个电机数据块16*/
+  FD_CAN_BLDC_cmd_t Motor1;     /*!<第一个电机数据块16*/
+  FD_CAN_BLDC_cmd_t Motor2;     /*!<第二个电机数据块16*/
   BSP_Servo_Cmd_t Servo1;       /*!<第一个舵机数据块10*/
   BSP_Servo_Cmd_t Servo2;       /*!<第二个舵机数据块10*/
   uint8_t Error_code;           /*!<故障码>1*/
@@ -130,6 +156,9 @@ typedef struct  /*!<下行数据包，64字节>*/
   */
 
 #pragma pack(pop)
+
+typedef char FD_CAN_BLDC_cmd_t_size_must_be_16[(sizeof(FD_CAN_BLDC_cmd_t) == 16U) ? 1 : -1];
+typedef char FDCAN_Data_RX_Buf_t_size_must_be_64[(sizeof(FDCAN_Data_RX_Buf_t) == 64U) ? 1 : -1];
 
 
 #ifdef __cplusplus

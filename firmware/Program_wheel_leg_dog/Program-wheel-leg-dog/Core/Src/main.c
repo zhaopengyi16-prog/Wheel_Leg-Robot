@@ -33,8 +33,7 @@
 #include "BSP_5600iic.h"
 #include "BSP_bldc_6step.h"
 #include "APP_Data.h"
-#include "APP_Dance.h"
-#include "APP_Jump.h"
+#include "APP_BoardConfig.h"
 #include <math.h>
 /* USER CODE END Includes */
 
@@ -138,19 +137,22 @@ int main(void)
   MX_TIM8_Init();
   MX_TIM6_Init();
   /* USER CODE BEGIN 2 */
-  /*!<Hardware Init*/
-  User_FDCAN_Init();
-  BSP_Servo_Start_DMA_Rx_Init();
-  BSP_BLDC_6Step_Init();
-  if (HAL_TIM_Base_Start_IT(&htim6) != HAL_OK)
   {
-    Error_Handler();
+    const APP_BoardConfig_t *board_config = APP_BoardConfig_Get();
+
+    /*!<Application Data Init*/
+    APP_Board_Data_Init();
+
+    /*!<Hardware Init*/
+    User_FDCAN_Init();
+    BSP_Servo_Set_Status_Targets(board_config->servo1_id, board_config->servo2_id);
+    BSP_Servo_Start_DMA_Rx_Init();
+    BSP_BLDC_6Step_Init();
+    if (HAL_TIM_Base_Start_IT(&htim6) != HAL_OK)
+    {
+      Error_Handler();
+    }
   }
-
-  /*!<Data Init*/
-  //Front_Board_Data_Init();
-  //Back_Board_Data_Init();
-
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -158,58 +160,12 @@ int main(void)
   while (1)
   {
     /* USER CODE END WHILE */
+   /* USER CODE BEGIN 3 */
 
-    /* USER CODE BEGIN 3 */
-    // 前驱双电机开环测试：前进、后退、差速转向，循环执行。
-    // A/B 对应实际左右轮方向仍需按实车接线确认；若转向相反，交换 A/B 方向即可。
-    static uint8_t front_drive_test_step = 0U;
-    static uint8_t front_drive_last_step = 0xFFU;
-    static uint32_t front_drive_step_tick = 0U;
-    uint32_t now_tick = HAL_GetTick();
+    APP_CAN_ProcessRx_Task();
+    Board_Main_Cmd_Task();
+    Board_Data_Recall_Task();
 
-    if (front_drive_last_step != front_drive_test_step)
-    {
-      front_drive_last_step = front_drive_test_step;
-      front_drive_step_tick = now_tick;
-
-      switch (front_drive_test_step)
-      {
-        case 0U: // 前进 3s
-          BSP_BLDC_6Step_SetMotorA(2500U, 5U, BLDC_DIR_FORWARD);
-          BSP_BLDC_6Step_SetMotorB(2500U, 5U, BLDC_DIR_FORWARD);
-          break;
-
-        case 1U: // 后退 3s
-          BSP_BLDC_6Step_SetMotorA(2500U, 5U, BLDC_DIR_REVERSE);
-          BSP_BLDC_6Step_SetMotorB(2500U, 5U, BLDC_DIR_REVERSE);
-          break;
-
-        case 2U: // 差速左转 3s
-          BSP_BLDC_6Step_SetMotorA(2500U, 5U, BLDC_DIR_REVERSE);
-          BSP_BLDC_6Step_SetMotorB(2500U, 5U, BLDC_DIR_FORWARD);
-          break;
-
-        case 3U: // 差速右转 3s
-          BSP_BLDC_6Step_SetMotorA(2500U, 5U, BLDC_DIR_FORWARD);
-          BSP_BLDC_6Step_SetMotorB(2500U, 5U, BLDC_DIR_REVERSE);
-          break;
-
-        default: // 停止 1s 后重新开始
-          BSP_BLDC_6Step_StopMotorA();
-          BSP_BLDC_6Step_StopMotorB();
-          break;
-      }
-    }
-
-    if (((front_drive_test_step < 4U) && ((now_tick - front_drive_step_tick) >= 3000U)) ||
-        ((front_drive_test_step >= 4U) && ((now_tick - front_drive_step_tick) >= 1000U)))
-    {
-      front_drive_test_step++;
-      if (front_drive_test_step > 4U)
-      {
-        front_drive_test_step = 0U;
-      }
-    }
   }
   /* USER CODE END 3 */
 }

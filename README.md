@@ -12,8 +12,8 @@
 - 合作仓库：`https://github.com/Kita-OvO/Wheeled_Robot_Dog.git`
 - 云端推送状态：准备推送，推送记录见 [云端同步记录](docs/CLOUD_SYNC_LOG.md)。
 - STM32 工程：已存在于 `firmware/Program_wheel_leg_dog/Program-wheel-leg-dog/`，包含 CubeMX/Keil 工程文件、`Core/`、`Drivers/`、`MDK-ARM/`。
-- 固件当前新方向：用户已更新 `.ioc`，计划基于 TIM1/TIM8 采用六步换相方式进行全局驱动；CubeMX 当前意图为 `3PWM + 3GPIO`，DRV8316 硬件模式由用户确认为 `6PWM`。
-- 固件审查状态：已记录 TIM1/TIM8 定时器配置审查，固件侧低侧 GPIO 控制、TIM8 业务启动、DRV8316 `INHx/INLx` 对应关系仍待补齐/待确认。
+- 固件当前基线：已建立 FDCAN 执行层、前/后板 Target、BLDC 开环六步换相和串行舵机同步写；前板、后板和广播控制已完成当前最低预期测试。
+- 固件未完成项：CRC、通信超时、状态反馈、舵机机械限位、FOC/编码器闭环和 DRV8316 逐脚保护链路仍待后续确认。
 - STM32 编译产物：已在 `MDK-ARM/Program-wheel-leg-dog/` 下发现 `.o`、`.d`、`.crf`、`.axf`、`.hex`、`.map` 等文件，后续应由 `.gitignore` 排除。
 - ROS2 工作区：`ros2_ws/` 当前为空。
 - ROS2 描述包：当前在 `mechanical/robot1_description/` 下发现 `package.xml`、`setup.py`、`launch/`、`urdf/`、`meshes/`。
@@ -44,7 +44,7 @@
 - [版本兼容矩阵](docs/VERSION_COMPATIBILITY.md)
 - [系统基线](docs/SYSTEM_BASELINE.md)
 - [云端同步记录](docs/CLOUD_SYNC_LOG.md)
-- [固件 TIM1/TIM8 六步换相定时器审查](firmware/Program_wheel_leg_dog/Program-wheel-leg-dog/docs/TIMER_6STEP_REVIEW.md)
+- [固件执行层基线](firmware/Program_wheel_leg_dog/Program-wheel-leg-dog/docs/EXECUTION_LAYER_BASELINE.md)
 - [实验记录模板](experiments/EXPERIMENT_TEMPLATE.md)
 
 ## 下一步工作

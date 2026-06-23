@@ -51,6 +51,7 @@ extern "C" {
 void BSP_Servo_Sync_Write_2(BSP_Servo_Cmd_t *p_Cmd1, BSP_Servo_Cmd_t *p_Cmd2);
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size);
 void BSP_Servo_Start_DMA_Rx_Init(void);
+void BSP_Servo_Set_Status_Targets(uint8_t id1, uint8_t id2);
 
 
 /**
