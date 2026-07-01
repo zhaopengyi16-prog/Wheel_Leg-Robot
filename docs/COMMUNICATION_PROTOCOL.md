@@ -5,7 +5,6 @@
 当前通信协议以以下资料为基础整理：
 
 - `docs/FDCAN-communicate text/轮足机器狗通讯协议文档.docx`
-- `docs/FDCAN-communicate text/轮足机器狗通讯协议文档.pdf`
 - `firmware/Program_wheel_leg_dog/Program-wheel-leg-dog/Core/Inc/APP_CanProtocol.h`
 - `firmware/Program_wheel_leg_dog/Program-wheel-leg-dog/Core/Inc/BSP_fdcan.h`
 - `firmware/Program_wheel_leg_dog/Program-wheel-leg-dog/Core/Inc/BSP_Robot_types.h`
@@ -292,11 +291,11 @@
 - 主控下发广播帧给两块板
 - 前后板共享同构 64 字节帧布局
 
-但当前源码现状还存在以下限制：
+当前源码现状：
 
-- 当前过滤器未区分前板、后板和广播
-- 当前接收回调未做目标地址校验
-- 当前默认 `APP_BoardConfig` 为前板；后板构建宏和独立 Keil Target 的最终固化仍需完成
+- 前板、后板通过 Keil Target 中的 `APP_BOARD_ROLE=1/2` 区分，节点 ID 分别为 `0x01` 和 `0x02`
+- 当前 `User_FDCAN_Init()` 已配置 2 个扩展帧过滤器，接收本板节点 ID 与广播 ID
+- `APP_CAN_ProcessRx_Task()` 会在 APP 层复查目标地址是否为本板或广播
 - 当前未实现“前板缓存一帧、后板缓存一帧、再统一提交”的同步机制
 
 因此，如果主控采用“两帧分别控制前后板”的方式，现阶段存在不同步可能。当前文档只确认该风险存在，不把“两板严格同步”写成既成事实。
@@ -334,7 +333,7 @@
 | 舵机下行区 | 2 个 `float` 目标值 | 2 个 `10` 字节舵机命令块 |
 | BLDC 模式语义 | 位置/速度/力矩闭环 | 开环六步换相/停止/急停 |
 | 闭环参数 | `Kp/Kd/FF` 生效 | 当前未作为主流程闭环参数解释 |
-| 目标地址过滤 | 资料设计意图存在 | 当前未真正落实 |
+| 目标地址过滤 | 资料设计意图存在 | 当前已按本板节点 ID 与广播 ID 配置硬件过滤，`.ioc` 中 `ExtFiltersNbr=1` 仍需同步为源码当前使用的 `2` |
 | 校验 | 资料中有校验位 | 当前接收主流程未校验 |
 
 ## 当前协议版本结论

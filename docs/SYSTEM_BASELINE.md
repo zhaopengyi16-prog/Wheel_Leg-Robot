@@ -46,10 +46,14 @@
 
 - 固件工程路径：`firmware/Program_wheel_leg_dog/Program-wheel-leg-dog/`
 - 固件导入 commit：`7b81b37`
-- 固件版本：待确认
-- 工具链版本：待确认
+- 固件版本：当前执行层基线，前/后板共享源码，通过 Keil Target 中的 `APP_BOARD_ROLE=1/2` 区分；正式发布版本号待确认
+- 工具链版本：CubeMX 6.17、Keil v5、ARMCLANG V6.16、STM32G4xx HAL Driver V1.2.6
 - CubeMX `.ioc` 文件：`Program-wheel-leg-dog.ioc`
 - Keil 工程文件：`MDK-ARM/Program-wheel-leg-dog.uvprojx`
+- 前板 Target：`Program-wheel-leg-dog-front`，CAN 节点 `0x01`
+- 后板 Target：`Program-wheel-leg-dog-rear`，CAN 节点 `0x02`
+- 当前固件能力：FDCAN 执行层、BLDC 开环六步换相和串行舵机同步写；闭环 FOC、CRC、通信超时自动停机和状态反馈仍待确认
+- 当前已知同步项：`.ioc` 中 `FDCAN1.ExtFiltersNbr=1` 尚未同步到源码当前使用的 `2`
 
 ## ROS2 基线
 
@@ -63,7 +67,7 @@
 - 最近一次实验编号：待确认
 - 是否完成上电检查：待确认
 - 是否完成通信检查：待确认
-- 是否完成电机开环测试：待确认
+- 是否完成电机开环测试：前板、后板和广播控制已完成当前最低预期测试；测试条件、硬件版本和实验编号待确认
 - 是否完成闭环控制测试：待确认
 - 是否完成整机运动测试：待确认
 

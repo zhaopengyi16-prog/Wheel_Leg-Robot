@@ -6,7 +6,7 @@
 
 - 机械结构与轮腿执行机构。
 - 电机驱动板与功率电子。
-- STM32 电机控制与 FOC 固件。
+- STM32 电机控制固件，当前主线为 FDCAN 执行层、前后板配置、BLDC 开环六步换相和串行舵机同步写；FOC 闭环仍为后续待确认方向。
 - 上位机或主控计算平台。
 - ROS2 运动控制、状态估计、仿真或可视化软件。
 - 标定、分析、自动化测试和实验记录工具链。
@@ -15,7 +15,7 @@
 
 | 子系统 | 当前状态 | 说明 |
 | --- | --- | --- |
-| STM32 固件 | 已导入旧工程 | 路径为 `firmware/Program_wheel_leg_dog/Program-wheel-leg-dog/` |
+| STM32 固件 | 已建立当前执行层基线 | 路径为 `firmware/Program_wheel_leg_dog/Program-wheel-leg-dog/`；当前不是闭环 FOC |
 | 电机驱动硬件 | 已存在资料 | 具体版本、原理图基线、PCB 基线待确认 |
 | 机械结构 | 已存在 CAD 和网格资料 | 机械版本、装配基线待确认 |
 | ROS2 工作区 | 当前为空 | `mechanical/robot1_description/` 下已有 ROS2 描述包结构 |
@@ -25,8 +25,8 @@
 ## 数据与控制链路
 
 - ROS2 到底层控制链路：待确认。
-- 主控与 STM32 通信方式：待确认。
-- FDCAN 协议细节：待确认。
+- 主控与 STM32 通信方式：当前 firmware 使用 FDCAN1；上位主控实现仍待确认。
+- FDCAN 协议细节：当前见 [COMMUNICATION_PROTOCOL.md](COMMUNICATION_PROTOCOL.md)，CRC、超时和同步提交机制仍待确认。
 - 电机反馈信号与传感器链路：待确认。
 - 供电与限流策略：待确认。
 - 急停、安全互锁和保护策略：待确认。

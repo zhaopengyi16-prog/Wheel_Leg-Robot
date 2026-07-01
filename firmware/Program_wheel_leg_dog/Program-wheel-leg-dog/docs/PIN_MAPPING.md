@@ -28,7 +28,7 @@
 
 | 配置项 | 前板 | 后板 | 当前状态 |
 | --- | --- | --- | --- |
-| CAN 节点 ID | `0x01`（源码设计值） | `0x02`（源码设计值） | 后板构建目标尚未建立 |
+| CAN 节点 ID | `0x01` | `0x02` | 前/后板 Keil Target 已建立，分别通过 `APP_BOARD_ROLE=1/2` 区分 |
 | 板在整车中的安装方式 | 正向安装 | 相对前板镜像安装 | 用户已确认，硬件完全相同 |
 | 舵机 1/2 ID | ID01 左前 / ID02 右前 | ID03 右后 / ID04 左后 | 用户已确认 |
 | Motor1 → BLDC A/B | Motor1 → A → 左前 | Motor1 → A → 右后 | 当前 APP 映射与用户确认一致 |
@@ -142,7 +142,7 @@
 - 从 firmware 工程确认：TIM8 为中心对齐模式 1，Period `4249`，RepetitionCounter `1`，DeadTime `0`，TRGO 为 update。
 - 从 firmware 工程确认：TIM1/TIM8 当前意图为 `3PWM + 3GPIO`；若 DRV8316 硬件固定为 `6x PWM`，需按 DRV8316 `6x PWM` 真值表显式控制 GPIO。
 - 从 firmware 工程确认：ADC1 为 12 位，扫描 3 路 regular conversion，外部触发为 TIM1 CC1 上升沿。
-- 从 firmware 工程确认：FDCAN1 为 FD+BRS，扩展滤波器数量 `1`。
+- 从当前源码确认：FDCAN1 为 FD+BRS，`fdcan.c` 中扩展滤波器数量为 `2`，用于本板节点 ID 和广播 ID；`.ioc` 中仍记录 `FDCAN1.ExtFiltersNbr=1`，后续使用 CubeMX 重新生成前需同步。
 - 从 firmware 工程确认：USART1 为半双工单线，波特率 `1000000`，FIFO 使能，RX/TX DMA 使用 DMA1 Channel1/Channel2。
 - 从 firmware 工程确认：工程未启用硬件 I2C 外设；当前源码通过 GPIO 模拟 I2C 访问 AS5600。
 - 从硬件原理图确认：PC4/PC5 对应 `Encoder_IIC_B_SCL/SDA`，当前源码未区分目标是 A 编码器还是 B 编码器。

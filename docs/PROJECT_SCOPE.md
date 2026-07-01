@@ -21,7 +21,7 @@
 - 不迁移 `mechanical/robot1_description/`。
 - 不清理已有编译产物和临时文件。
 - 不导入新的机械或硬件大文件。
-- 不初始化 Git，不提交 Git。
+- 不执行 `git add`、`git commit`、`git push`、`git reset` 或 `git rebase`，除非用户明确要求。
 
 ## 待确认事项
 
